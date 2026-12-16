@@ -372,6 +372,7 @@
 /* sdílené úpravy stran */
 .dp-mark { height: 118px; }
 .dp-page { flex: none; }
+.bg-glow::before { background: radial-gradient(circle, rgba(140,60,220,.20), rgba(38,76,173,.10) 45%, transparent 70%); }
 
 /* ===== APLIKACE ===== */
 html { background: #000; }
@@ -527,8 +528,9 @@ body.res-on .bubbles { display: none; }
     </section>
 
     <section class="sec" data-bz="4">
-      <h2>Co u vás už běží automaticky nebo s AI?</h2><p>Zaškrtněte vše, co už neděláte ručně u většiny klientů.</p>
+      <h2>Co u vás ještě běží ručně?</h2><p>Zaškrtněte vše, co u většiny klientů ještě děláte ručně.</p>
       <div class="box chk" id="chk"></div>
+      <div class="box chk" id="noneBox" hidden style="margin-top:14px"><label><input type="checkbox" id="allauto">Potvrzuji, že nic z toho už ručně neděláme</label></div>
       <div class="box" style="margin-top:14px">
         <div class="fld"><label for="p_pain">Něco jiného, co vás pálí a není na seznamu?</label>
           <textarea id="p_pain" maxlength="160"></textarea><small>Nepovinné. Ve výsledku se ukáže a probereme to na konzultaci.</small></div>
@@ -602,33 +604,34 @@ const QORDER = ['Q1','Q2','Q3','Q4','Q5','Q6','Q7','Q8','Q9','Q10','Q11','Q12','
 
 /* [kód, skupina, název, krátký název, váha externí, váha interní, snadnost 1 = nástroj/robot, 2 = AI] */
 const UC = [
-  ['C01','Doklady a banka','Vytěžení a zaúčtování přijatých faktur','Vytěžení přijatých faktur',3,3,1],
-  ['C02','Doklady a banka','Schvalování dokladů klientem (středisko, zakázka)','Schvalování dokladů klientem',2,2,1],
-  ['C03','Doklady a banka','Platební příkazy','Platební příkazy',3,3,1],
-  ['C04','Doklady a banka','Zaúčtování banky','Zaúčtování banky',2,3,1],
-  ['C05','Doklady a banka','Stažení výpisů','Stažení výpisů',2,3,1],
-  ['C06','Doklady a banka','Párování banky','Párování banky',2,3,1],
-  ['C07','Doklady a banka','Účtenky placené kartou','Účtenky placené kartou',2,3,1],
-  ['C08','Doklady a banka','Pokladna','Pokladna',1,2,1],
-  ['C09','Doklady a banka','Vystavené faktury klienta','Vystavené faktury klienta',2,2,1],
-  ['C10','Doklady a banka','Cestovní náhrady a výdaje zaměstnanců','Cestovní náhrady',2,3,1],
-  ['C11','Výkazy a úřady','Generování a podání DPH a KH','DPH a KH',3,2,1],
-  ['C12','Výkazy a úřady','DIS+ a datová schránka','DIS+ a datová schránka',2,1,1],
-  ['C13','Výkazy a úřady','Statistiky ČSÚ','Statistiky ČSÚ',2,3,2],
-  ['C14','Výkazy a úřady','Roční účetní závěrka a inventury','Závěrka a inventury',3,2,2],
-  ['C15','Výkazy a úřady','Příloha k účetní závěrce','Příloha k ÚZ',3,1,2],
-  ['C16','Výkazy a úřady','Kategorizace účetní jednotky (audit, konsolidace)','Kategorizace ÚJ',2,1,2],
-  ['C17','Výkazy a úřady','Výpočty k DPPO (opravné položky, nízká kapitalizace, spojené osoby)','Výpočty k DPPO',3,3,2],
-  ['C18','Výkazy a úřady','Účetní podklady (úroky z půjček, průměrné ceny zásob)','Účetní podklady',2,3,2],
-  ['C19','Klient a kancelář','Reporty pro klienty nebo vedení','Reporty pro klienty',2,3,2],
-  ['C20','Klient a kancelář','Fakturace za účetnictví klientům','Fakturace klientům',3,0,1],
-  ['C21','Klient a kancelář','Rentabilita klientů kanceláře','Rentabilita klientů',2,0,2],
-  ['C22','Klient a kancelář','Úkoly a TODO týmu','Úkoly a TODO týmu',2,2,1],
-  ['C23','Klient a kancelář','Onboarding nového klienta a AML','Onboarding a AML',2,0,2],
-  ['C24','Klient a kancelář','Změny v rejstříku a hlášení změn','Změny v rejstříku',1,1,2],
-  ['C25','Znalosti a komunikace','Daňové dotazy s ověřenými zdroji','Daňové dotazy',2,2,2],
-  ['C26','Znalosti a komunikace','Hlídání novinek v legislativě','Novinky v legislativě',2,2,2],
-  ['C27','Znalosti a komunikace','E-maily, překlady, směrnice a návody','E-maily, překlady, směrnice',2,2,2]
+  ['C01','Doklady a banka','Kontrola vytěžených faktur ve vytěžovacím nástroji (juniorní kontrola)','Kontrola vytěžení (junior)',3,3,1],
+  ['C02','Doklady a banka','Kontrola zaúčtování přijatých faktur v účetním softwaru (seniorní kontrola)','Kontrola zaúčtování (senior)',3,3,2],
+  ['C03','Doklady a banka','Schvalování dokladů klientem (středisko, zakázka)','Schvalování dokladů klientem',2,2,1],
+  ['C04','Doklady a banka','Platební příkazy','Platební příkazy',3,3,1],
+  ['C05','Doklady a banka','Zaúčtování banky','Zaúčtování banky',2,3,1],
+  ['C06','Doklady a banka','Stažení výpisů','Stažení výpisů',2,3,1],
+  ['C07','Doklady a banka','Párování banky','Párování banky',2,3,1],
+  ['C08','Doklady a banka','Účtenky placené kartou','Účtenky placené kartou',2,3,1],
+  ['C09','Doklady a banka','Pokladna','Pokladna',1,2,1],
+  ['C10','Doklady a banka','Vystavené faktury klienta','Vystavené faktury klienta',2,2,1],
+  ['C11','Doklady a banka','Cestovní náhrady a výdaje zaměstnanců','Cestovní náhrady',2,3,1],
+  ['C12','Výkazy a úřady','Generování a podání DPH a KH','DPH a KH',3,2,1],
+  ['C13','Výkazy a úřady','DIS+ a datová schránka','DIS+ a datová schránka',2,1,1],
+  ['C14','Výkazy a úřady','Statistiky ČSÚ','Statistiky ČSÚ',2,3,2],
+  ['C15','Výkazy a úřady','Roční účetní závěrka a inventury','Závěrka a inventury',3,2,2],
+  ['C16','Výkazy a úřady','Příloha k účetní závěrce','Příloha k ÚZ',3,1,2],
+  ['C17','Výkazy a úřady','Kategorizace účetní jednotky (audit, konsolidace)','Kategorizace ÚJ',2,1,2],
+  ['C18','Výkazy a úřady','Výpočty k DPPO (opravné položky, nízká kapitalizace, spojené osoby)','Výpočty k DPPO',3,3,2],
+  ['C19','Výkazy a úřady','Účetní podklady (úroky z půjček, průměrné ceny zásob)','Účetní podklady',2,3,2],
+  ['C20','Klient a kancelář','Reporty pro klienty nebo vedení','Reporty pro klienty',2,3,2],
+  ['C21','Klient a kancelář','Fakturace za účetnictví klientům','Fakturace klientům',3,0,1],
+  ['C22','Klient a kancelář','Rentabilita klientů kanceláře','Rentabilita klientů',2,0,2],
+  ['C23','Klient a kancelář','Úkoly a TODO týmu','Úkoly a TODO týmu',2,2,1],
+  ['C24','Klient a kancelář','Onboarding nového klienta a AML','Onboarding a AML',2,0,2],
+  ['C25','Klient a kancelář','Změny v rejstříku a hlášení změn','Změny v rejstříku',1,1,2],
+  ['C26','Znalosti a komunikace','Daňové dotazy s ověřenými zdroji','Daňové dotazy',2,2,2],
+  ['C27','Znalosti a komunikace','Hlídání novinek v legislativě','Novinky v legislativě',2,2,2],
+  ['C28','Znalosti a komunikace','E-maily, překlady, směrnice a návody','E-maily, překlady, směrnice',2,2,2]
 ];
 
 /* brzdy: otázka pod 2 */
@@ -711,7 +714,7 @@ function compute() {
     sw: $('p_sw').value.trim(), ext: $('p_ext').value.trim(), st: $('p_st').value, pain: $('p_pain').value.trim() };
   const area = AREAS.map(a => r1(a.q.reduce((s, q) => s + ans[q], 0) / a.q.length));
   const level = r1(area.reduce((s, x) => s + x, 0) / 6);
-  const checked = UC.filter(u => $(u[0]).checked).map(u => u[0]);
+  const checked = UC.filter(u => !$(u[0]).checked).map(u => u[0]); /* = běží automaticky */
   const wi = pos === 'I' ? 5 : 4;
   const wins = UC.filter(u => !checked.includes(u[0]) && u[wi] > 0)
     .map((u, i) => ({ u, i })).sort((a, b) => b.u[wi] - a.u[wi] || a.u[6] - b.u[6] || a.i - b.i).slice(0, 5).map(x => x.u);
@@ -800,10 +803,10 @@ function page3(R) {
 }
 
 function page4(R) {
-  const n = R.checked.length, w = R.wins.length, rest = 27 - n - w;
+  const n = R.checked.length, w = R.wins.length, rest = UC.length - n - w;
   const C = 2 * Math.PI * 150, gap = 8; let off = 0;
   const arcs = [[n, '#DB48C9'], [w, '#E2A9F1'], [rest, '#2E3C6A']].map(([v, c]) => {
-    if (!v) return ''; const L = C * v / 27, s = `<circle r="150" cx="0" cy="0" fill="none" stroke="${c}" stroke-width="48" stroke-dasharray="${Math.max(L - gap, 1).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += L; return s;
+    if (!v) return ''; const L = C * v / UC.length, s = `<circle r="150" cx="0" cy="0" fill="none" stroke="${c}" stroke-width="48" stroke-dasharray="${Math.max(L - gap, 1).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += L; return s;
   }).join('');
   const nm = u => u[2].replace(/\s*\(.*\)$/, '');
   const list = w ? R.wins.map((u, i) => `<div class="w"><span class="dp-num">${i + 1}</span><div><b>${t(nm(u))}</b><small>${t(u[1])}</small></div></div>`).join('')
@@ -813,7 +816,7 @@ function page4(R) {
   <main class="dp-body">
     <div class="ttl"><h2 class="h2">Rychlé výhry</h2><p class="lead muted">Co můžete automatizovat jako první</p><p class="deep">Do větší hloubky půjdeme v&nbsp;analýze procesů a&nbsp;klientského portfolia</p></div>
     <div class="cols2"><div class="left">
-      <div class="dn"><div class="dnw"><svg viewBox="-190 -190 380 380" width="320" height="320"><g transform="rotate(-90)">${arcs}</g></svg><div class="ctr"><span class="n">${n}</span><span class="o">/ 27</span></div></div>
+      <div class="dn"><div class="dnw"><svg viewBox="-190 -190 380 380" width="320" height="320"><g transform="rotate(-90)">${arcs}</g></svg><div class="ctr"><span class="n">${n}</span><span class="o">/ ${UC.length}</span></div></div>
         <div class="lg"><div><i class="a"></i><b>${n}</b><span>už běží automaticky nebo s&nbsp;AI</span></div><div><i class="b"></i><b>${w}</b><span>${plural(w, 'rychlá výhra', 'rychlé výhry', 'rychlých výher')}</span></div><div><i class="c"></i><b>${rest}</b><span>další potenciál</span></div></div></div>
       ${pain}</div>
       <div class="wins"><span class="hd">${w ? w + ' ' + plural(w, 'rychlá výhra', 'rychlé výhry', 'rychlých výher') : 'Rychlé výhry'}</span>${list}</div></div>
@@ -850,12 +853,12 @@ function page6(R) {
   const pain = P.pain ? `<div class="own"><em>Co vás pálí</em>${t(P.pain)}</div>` : '';
   return `<section class="dp-page f-169 bg-ink p6 pg6">${head()}
   <main class="dp-body">
-    <div class="ttl"><h2 class="h2">Vaše odpovědi</h2><span class="meta">Rychlý check v1 · level ${f1(R.level)} · ${R.checked.length} / 27</span></div>
+    <div class="ttl"><h2 class="h2">Vaše odpovědi</h2><span class="meta">Rychlý check v1 · level ${f1(R.level)} · ${R.checked.length} / ${UC.length}</span></div>
     <div class="cols">
       <div class="col"><span class="hd">Profil kanceláře</span>${prof}<span class="hd sp">Oblasti</span>${areas}</div>
       <div class="col"><span class="hd">Otázky 0 až 4</span>${qs}</div>
-      <div class="col"><span class="hd">Checklist 1 / 2</span>${cl(0, 14)}</div>
-      <div class="col"><span class="hd">Checklist 2 / 2</span>${cl(14, 27)}${pain}</div>
+      <div class="col"><span class="hd">Běží automaticky 1 / 2</span>${cl(0, 14)}</div>
+      <div class="col"><span class="hd">Běží automaticky 2 / 2</span>${cl(14, UC.length)}${pain}</div>
     </div>
   </main>${foot(R, 6)}</section>`;
 }
@@ -869,8 +872,15 @@ let R = null;
 $('f').addEventListener('submit', e => {
   e.preventDefault();
   const miss = QORDER.filter(id => !(id in ans));
+  const noManual = !UC.some(u => $(u[0]).checked) && !$('allauto').checked;
   const pos = document.querySelector('input[name=pos]:checked');
   miss.forEach(id => $('box_' + id).classList.add('missing'));
+  if (noManual && !miss.length && pos) {
+    $('noneBox').hidden = false;
+    $('err').textContent = 'V checklistu nemáte nic zaškrtnuté. Opravdu už nic neděláte ručně? Potvrďte to, nebo zaškrtněte ruční činnosti.';
+    $('noneBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
   if (miss.length || !pos) {
     $('err').textContent = (!pos ? 'Vyberte pozici účtárny. ' : '') + (miss.length ? `Chybí odpověď: ${miss.join(', ')}.` : '');
     (miss.length ? $('box_' + miss[0]) : $('p_pos')).scrollIntoView({ behavior: 'smooth', block: 'center' });
